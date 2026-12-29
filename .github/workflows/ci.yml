@@ -1,0 +1,38 @@
+name: CI Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Write Firebase config from GitHub Secret
+        env:
+          FIREBASE_APPLET_CONFIG: ${{ secrets.FIREBASE_APPLET_CONFIG }}
+        run: |
+          if [ -z "$FIREBASE_APPLET_CONFIG" ]; then
+            echo "::error::Missing FIREBASE_APPLET_CONFIG repository secret. Add the full JSON matching firebase-applet-config.example.json under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_APPLET_CONFIG" > firebase-applet-config.json
+
+      - name: Type check
+        run: npm run lint
+
+      - name: Build application
+        run: npm run build
