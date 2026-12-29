@@ -26,10 +26,26 @@ jobs:
           FIREBASE_APPLET_CONFIG: ${{ secrets.FIREBASE_APPLET_CONFIG }}
         run: |
           if [ -z "$FIREBASE_APPLET_CONFIG" ]; then
-            echo "::error::Missing FIREBASE_APPLET_CONFIG repository secret. Add the full JSON matching firebase-applet-config.example.json under Settings -> Secrets and variables -> Actions."
+            echo "::error::Missing FIREBASE_APPLET_CONFIG repository secret. Add the full JSON object matching firebase-applet-config.example.json under Settings -> Secrets and variables -> Actions."
             exit 1
           fi
           printf '%s' "$FIREBASE_APPLET_CONFIG" > firebase-applet-config.json
+          bun -e '
+            const fs = require("fs");
+            let parsed;
+            try {
+              parsed = JSON.parse(fs.readFileSync("firebase-applet-config.json", "utf8"));
+            } catch {
+              console.error("::error::FIREBASE_APPLET_CONFIG must be the full JSON object (starting with { and ending with }), matching firebase-applet-config.example.json — not just the bare apiKey string.");
+              process.exit(1);
+            }
+            const required = ["projectId", "appId", "apiKey", "authDomain"];
+            const missing = required.filter((k) => !parsed || typeof parsed[k] !== "string" || !parsed[k].trim());
+            if (missing.length) {
+              console.error("::error::FIREBASE_APPLET_CONFIG is missing required string fields: " + missing.join(", "));
+              process.exit(1);
+            }
+          '
 
       - name: Type check
         run: bun run lint
