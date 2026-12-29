@@ -1,0 +1,6 @@
+{
+  "name": "Cynbit Careers",
+  "description": "Interactive careers hub, BitElevate skill-to-role matcher, and technical SEO architecture platform for Cynbit Technologies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
